@@ -1,0 +1,17 @@
+{
+  "name": "medicare-hms",
+  "version": "1.0.0",
+  "description": "Hospital Management System with AI-assisted search (Node.js + Express)",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
