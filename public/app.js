@@ -6,15 +6,51 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 }[c]));
 
+const TOKEN_KEY = 'hms_token';
+
 async function api(path, { method = 'GET', body } = {}) {
+  const token = sessionStorage.getItem(TOKEN_KEY);
+  const headers = {};
+  if (body) headers['Content-Type'] = 'application/json';
+  if (token) headers.Authorization = `Bearer ${token}`;
   const res = await fetch(`/api${path}`, {
     method,
-    headers: body ? { 'Content-Type': 'application/json' } : {},
+    headers,
     body: body ? JSON.stringify(body) : undefined,
   });
   const data = await res.json().catch(() => ({}));
+  if (res.status === 401 && !path.startsWith('/auth/login')) {
+    sessionStorage.removeItem(TOKEN_KEY);
+    render();
+  }
   if (!res.ok) throw new Error(data.error || res.statusText);
   return data;
+}
+
+function loginView() {
+  return `<h2>Admin login</h2>
+    <p class="muted">Sign in to view and manage patients, doctors and appointments.</p>
+    <form class="form-box" data-form="login">
+      <div class="grid">
+        ${field('Username *', '<input name="username" required autocomplete="username">')}
+        ${field('Password *', '<input name="password" type="password" required autocomplete="current-password">')}
+      </div>
+      <button type="submit">Sign in</button>
+    </form>`;
+}
+
+async function login(form) {
+  try {
+    const r = await api('/auth/login', {
+      method: 'POST',
+      body: { username: form.username.value, password: form.password.value },
+    });
+    sessionStorage.setItem(TOKEN_KEY, r.token);
+    toast(`Welcome, ${r.user}`);
+    render();
+  } catch (err) {
+    toast(err.message, true);
+  }
 }
 
 function toast(msg, isError = false) {
@@ -158,6 +194,7 @@ document.addEventListener('submit', async (e) => {
   const kind = form.dataset.form;
   if (!kind) return;
   e.preventDefault();
+  if (kind === 'login') return login(form);
   if (kind === 'ai') return askAI(form);
   try {
     await api(`/${FORM_TO_API[kind]}`, { method: 'POST', body: Object.fromEntries(new FormData(form)) });
@@ -169,6 +206,12 @@ document.addEventListener('submit', async (e) => {
 });
 
 document.addEventListener('click', async (e) => {
+  if (e.target.closest('#logout')) {
+    sessionStorage.removeItem(TOKEN_KEY);
+    toast('Logged out');
+    render();
+    return;
+  }
   const btn = e.target.closest('[data-del]');
   if (!btn || !confirm('Delete this record?')) return;
   try {
@@ -196,6 +239,11 @@ async function render() {
   const current = location.hash.slice(1) || 'dashboard';
   const key = views[current] ? current : 'dashboard';
   document.querySelectorAll('nav a').forEach((a) => a.classList.toggle('active', a.dataset.view === key));
+  document.getElementById('logout').hidden = !sessionStorage.getItem(TOKEN_KEY);
+  if (!sessionStorage.getItem(TOKEN_KEY)) {
+    $app.innerHTML = loginView();
+    return;
+  }
   try {
     $app.innerHTML = await views[key]();
   } catch (err) {

@@ -2,6 +2,27 @@
 
 A small hospital management web app built with Node.js, Express and vanilla JavaScript.
 
+## Live demo
+
+- Render: https://hospital-management-system-nu64.onrender.com
+- Vercel: https://hospital-management-system-lac-one.vercel.app
+
+The free hosts sleep when idle, so the first load can take up to about a minute.
+
+## Admin login
+
+All patient, doctor, appointment and AI endpoints require an admin login. Sign in with the username `admin` and the password set by the server owner.
+
+To set up an admin on your own deployment, set these environment variables:
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `ADMIN_PASSWORD` | Yes | The admin password. Without it, login is disabled. |
+| `ADMIN_USERNAME` | No | Defaults to `admin`. |
+| `ADMIN_SECRET` | Recommended | Signs login tokens. Use a long random string. |
+
+Never commit real passwords. Set them in the Render or Vercel dashboard.
+
 ## Features
 
 - **Dashboard**: patient, doctor and appointment counts, plus upcoming appointments

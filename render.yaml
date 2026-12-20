@@ -9,6 +9,12 @@ services:
     envVars:
       - key: NODE_VERSION
         value: 22
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_SECRET
+        generateValue: true
       - key: ANTHROPIC_API_KEY
         sync: false
       - key: AI_MODEL

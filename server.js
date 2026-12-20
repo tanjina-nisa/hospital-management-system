@@ -1,5 +1,6 @@
 'use strict';
 
+const crypto = require('crypto');
 const express = require('express');
 const fs = require('fs');
 const os = require('os');
@@ -15,6 +16,12 @@ const DATA_DIR = process.env.DATA_DIR
 const DB_FILE = path.join(DATA_DIR, 'db.json');
 const AI_MODEL = process.env.AI_MODEL || 'claude-haiku-5-5';
 const STATUSES = ['Scheduled', 'Completed', 'Cancelled'];
+
+// Admin login. Set ADMIN_PASSWORD (required) and ADMIN_SECRET (recommended) as environment variables.
+const ADMIN_USERNAME = process.env.ADMIN_USERNAME || 'admin';
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
+const TOKEN_SECRET = process.env.ADMIN_SECRET || ADMIN_PASSWORD || 'dev-only-secret';
+const TOKEN_TTL_MS = 8 * 60 * 60 * 1000; // 8 hours
 
 const SEED = {
   doctors: [
@@ -145,8 +152,52 @@ function localAnswer(matches) {
 
 // ---------- routes ----------
 app.get('/api/health', (req, res) => {
-  res.json({ ok: true, aiEnabled: Boolean(process.env.ANTHROPIC_API_KEY) });
+  res.json({ ok: true, aiEnabled: Boolean(process.env.ANTHROPIC_API_KEY), adminEnabled: Boolean(ADMIN_PASSWORD) });
 });
+
+// ---------- admin auth ----------
+function safeEqual(a, b) {
+  const x = Buffer.from(String(a));
+  const y = Buffer.from(String(b));
+  return x.length === y.length && crypto.timingSafeEqual(x, y);
+}
+
+function signToken(user) {
+  const payload = Buffer.from(JSON.stringify({ user, exp: Date.now() + TOKEN_TTL_MS })).toString('base64url');
+  const sig = crypto.createHmac('sha256', TOKEN_SECRET).update(payload).digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+function verifyToken(token) {
+  if (!token || !token.includes('.')) return null;
+  const [payload, sig] = token.split('.');
+  const expected = crypto.createHmac('sha256', TOKEN_SECRET).update(payload).digest('base64url');
+  if (!safeEqual(sig, expected)) return null;
+  try {
+    const data = JSON.parse(Buffer.from(payload, 'base64url').toString());
+    return data.exp > Date.now() ? data : null;
+  } catch {
+    return null;
+  }
+}
+
+function requireAuth(req, res, next) {
+  const token = (req.headers.authorization || '').replace(/^Bearer /, '');
+  if (!verifyToken(token)) return res.status(401).json({ error: 'Please log in as admin' });
+  next();
+}
+
+app.post('/api/auth/login', (req, res) => {
+  if (!ADMIN_PASSWORD) return res.status(503).json({ error: 'Admin login is not configured on this server' });
+  const { username = '', password = '' } = req.body || {};
+  if (!safeEqual(username, ADMIN_USERNAME) || !safeEqual(password, ADMIN_PASSWORD)) {
+    return res.status(401).json({ error: 'Invalid username or password' });
+  }
+  res.json({ token: signToken(ADMIN_USERNAME), user: ADMIN_USERNAME });
+});
+
+// Everything below this line needs a valid admin token.
+app.use('/api', requireAuth);
 
 app.get('/api/stats', (req, res) => {
   const db = loadDB();
