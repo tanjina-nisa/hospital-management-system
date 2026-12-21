@@ -193,7 +193,7 @@ function shell(route) {
   const nav = (key, label, group) => `<a href="#/${key}" class="${route.nav === key ? 'active' : ''}">${esc(label)}</a>`;
   return `<div class="app">
     <aside class="sidebar">
-      <a class="brand" href="#/dashboard" title="Go to dashboard"><span class="brand-mark">+</span>
+      <a class="brand" href="/" title="Go to homepage"><span class="brand-mark">+</span>
         <div><div class="brand-name">MediCare HMS</div><div class="brand-sub">Staff portal</div></div></a>
       <div class="nav-group"><div class="nav-label">Overview</div><nav class="nav">${nav('dashboard', 'Dashboard')}</nav></div>
       <div class="nav-group"><div class="nav-label">Clinic</div><nav class="nav">
