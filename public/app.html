@@ -3,24 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MediCare HMS | Hospital Management System</title>
+  <meta name="robots" content="noindex">
+  <title>Staff Portal | MediCare HMS</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <aside class="sidebar">
-    <a href="/" class="home-link">← Home</a>
-    <h1>MediCare HMS</h1>
-    <nav>
-      <a href="#dashboard" data-view="dashboard" class="active">Dashboard</a>
-      <a href="#patients" data-view="patients">Patients</a>
-      <a href="#doctors" data-view="doctors">Doctors</a>
-      <a href="#appointments" data-view="appointments">Appointments</a>
-      <a href="#ai" data-view="ai">AI Search</a>
-    </nav>
-    <button id="logout" hidden>Log out</button>
-    <small id="ai-status"></small>
-  </aside>
-  <main id="app"></main>
+  <div id="root"></div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
   <script src="app.js"></script>
 </body>
 </html>

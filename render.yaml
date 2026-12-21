@@ -19,3 +19,5 @@ services:
         sync: false
       - key: AI_MODEL
         value: claude-haiku-5-5
+      - key: HOSPITAL_TZ
+        value: Asia/Dhaka

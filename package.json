@@ -1,17 +1,28 @@
 {
   "name": "medicare-hms",
-  "version": "1.0.0",
-  "description": "Hospital Management System with AI-assisted search (Node.js + Express)",
+  "version": "2.0.0",
+  "description": "MediCare HMS: hospital management system (patients, doctors, scheduling, billing, audit, AI search) built with Node.js and Express",
   "main": "server.js",
   "private": true,
   "scripts": {
     "start": "node server.js",
-    "dev": "node server.js"
+    "dev": "node --watch server.js",
+    "test": "node --test tests/api.test.js"
   },
   "engines": {
     "node": ">=18"
   },
   "dependencies": {
     "express": "^4.21.2"
-  }
+  },
+  "keywords": [
+    "hospital",
+    "healthcare",
+    "express",
+    "nodejs",
+    "scheduling",
+    "billing",
+    "ai-search"
+  ],
+  "license": "UNLICENSED"
 }
